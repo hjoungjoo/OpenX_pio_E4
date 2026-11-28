@@ -61,7 +61,7 @@ These are the codes returned by `:GE#`:
 | 15 | `CE_SLEW_ERR_BELOW_HORIZON` | Target below horizon limit |
 | 16 | `CE_SLEW_ERR_ABOVE_OVERHEAD` | Target above overhead limit |
 | 17 | `CE_SLEW_ERR_IN_STANDBY` | Controller in standby |
-| 18 | `CE_SLEW_ERR_IN_PARK` | Mount parked |
+| 18 | `CE_SLEW_ERR_IN_PARK` | Mount parked or parking |
 | 19 | `CE_SLEW_IN_SLEW` | Goto already active |
 | 20 | `CE_SLEW_ERR_OUTSIDE_LIMITS` | Outside configured limits |
 | 21 | `CE_SLEW_ERR_HARDWARE_FAULT` | Hardware fault |
@@ -311,12 +311,19 @@ Current core constants are:
 | `1` | Below horizon limit |
 | `2` | Above overhead limit |
 | `3` | Controller in standby |
-| `4` | Mount parked |
+| `4` | Mount parked or parking |
 | `5` | Goto already in progress |
 | `6` | Outside limits |
 | `7` | Hardware fault |
 | `8` | Already in motion |
 | `9` | Unspecified error |
+
+While parking, goto requests return `4` without interrupting parking. Use `:Q#`
+to explicitly abort the park slew.
+
+During a goto-based home slew or home-switch search, goto requests are rejected
+without interrupting homing (normally `8`, already in motion; coordinate trust
+checks can reject them earlier). Use `:Q#` to explicitly abort homing.
 
 ### Alignment Model Extended Commands
 
@@ -364,7 +371,7 @@ Current core constants are:
 | `:GX96#` | `E`, `W`, `B`, or `A` | Preferred pier side |
 | `:GX97#` | `n.n#` | Current step rate in deg/s |
 | `:GX99#` | `n.nnn#` | Fastest allowed slew period in us/step |
-| `:SX92,n.nnn#` | `0/1` | Set current slew period in us/step |
+| `:SX92,n.nnn#` | `0/1` | Set current slew period in us/step. The E4 accepts 25% to 200% of the base speed. Use `:ERESET#` to flush pending writes when rebooting immediately after a change |
 | `:SX93,[1-5]#` | none | Slew preset: `5`=50%, `4`=66.7%, `3`=100%, `2`=150%, `1`=200% |
 | `:SX94,0#`, `:SX94,1#`, or `:SX94,2#` | `0/1` | Meridian flip home mode: `0` direct slew, `1` visit home, `2` pause at home |
 | `:SX95,0#` or `:SX95,1#` | `0/1` | Disable/enable automatic meridian flip |
@@ -421,6 +428,14 @@ Current core constants are:
 | `:hC2,R#` | none | Toggle axis2 home-sense reversal |
 | `:hC2,n#` | none | Set axis2 home offset in arcsec |
 | `:hF#` | none | Reset mount at home/cold-start position |
+
+Repeated `:hC#` requests while homing leave the current operation running and
+report `CE_SLEW_IN_MOTION` through the last-error mechanism. They do not act as a
+stop command; use `:Q#` to abort.
+
+Home requests during parking or while parked return `CE_SLEW_ERR_IN_PARK`.
+Park requests during homing return `CE_SLEW_IN_MOTION`. Both leave the active
+operation running.
 
 ### Limits
 

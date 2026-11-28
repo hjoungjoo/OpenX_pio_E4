@@ -40,3 +40,6 @@ serial_*.log
 !/tools/pio.ps1
 !/tools/platformio_main.cpp
 !/tools/test_commands.sh
+
+# Graphify local code graph; regenerate with `graphify update .`.
+/graphify-out/

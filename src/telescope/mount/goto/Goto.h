@@ -125,6 +125,7 @@ class Goto {
 
     // start slews with approach correction and parking/homing support
     CommandError startAutoSlew();
+    int8_t targetSlewDecayMode() const;
     #endif
 
     // update acceleration rates for goto and guiding
@@ -132,6 +133,9 @@ class Goto {
 
     // estimate average microseconds per step lower limit
     float usPerStepLowerLimit();
+
+    // A quarter of the base speed takes four base step periods.
+    float slowestSlewPeriod() const { return usPerStepBase * 4.0F; }
 
     // get least distance between coordinates
     inline double dist(double a, double b) { if (a > b) return a - b; else return b - a; }

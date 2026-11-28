@@ -31,6 +31,7 @@ class StepDirTmc2209 : public TmcStepDirDriverSG {
 
     // set decay mode for slewing
     void modeDecaySlewing();
+    void modeDecayGoto(int8_t decayMode) override;
 
     // set the decay mode STEALTH_CHOP or SPREAD_CYCLE
     void setDecayMode(int decayMode);
@@ -41,9 +42,8 @@ class StepDirTmc2209 : public TmcStepDirDriverSG {
     // read the 32bit stallguard register
     uint32_t readSgRegister() override { return (uint32_t)(driver->SG_RESULT() & 0x03FF); }
 
-    // SG only meaningful in stealthChop (not spreadCycle)
-    // and SG is only active while slewing so we assume this is representative of the state
-    bool stallGuardModeActive() const override { return decaySlewing.value == STEALTHCHOP; }
+    // StallGuard4 readings are valid during StealthChop slews.
+    bool stallGuardModeActive() const override { return stealthChopSlewing; }
 
     // apply normalized sensitivity percent (0..100) to the concrete chip register
     // (e.g., 2209: SGTHRS, 2130: SGT). Called only when % changes.
@@ -57,6 +57,8 @@ class StepDirTmc2209 : public TmcStepDirDriverSG {
     void calibrateDriver();
 
   private:
+    bool stealthChopSlewing = false;
+
     // read status from driver
     void readStatus();
 

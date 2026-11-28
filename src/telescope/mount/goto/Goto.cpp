@@ -53,14 +53,14 @@ void Goto::init() {
     settings.usPerStepCurrent = usPerStepBase;
   #endif
 
-  // Recover settings written by older firmware before using them in rate calculations.
-  const bool invalidStoredRate = !isfinite(settings.usPerStepCurrent) || settings.usPerStepCurrent <= 0.0F;
-  if (invalidStoredRate) settings.usPerStepCurrent = usPerStepBase;
-  settings.usPerStepCurrent = constrain(settings.usPerStepCurrent, usPerStepBase/2.0F, usPerStepBase*2.0F);
+  // Recognize the unset period before the clamp turns it into the slowest preset.
+  const bool invalidStoredRate = !isfinite(settings.usPerStepCurrent) || settings.usPerStepCurrent <= 0.0F ||
+                                 settings.usPerStepCurrent > 1000000.0F;
+  settings.usPerStepCurrent = constrain(settings.usPerStepCurrent, usPerStepBase/2.0F, slowestSlewPeriod());
   if (usPerStepBase < usPerStepLowerLimit()) usPerStepBase = usPerStepLowerLimit()*2.0F;
-  if (settings.usPerStepCurrent > 1000000.0F) settings.usPerStepCurrent = usPerStepBase;
+  if (invalidStoredRate) settings.usPerStepCurrent = usPerStepBase;
   if (settings.usPerStepCurrent < usPerStepBase/2.0F) settings.usPerStepCurrent = usPerStepBase/2.0F;
-  if (settings.usPerStepCurrent > usPerStepBase*2.0F) settings.usPerStepCurrent = usPerStepBase*2.0F;
+  if (settings.usPerStepCurrent > slowestSlewPeriod()) settings.usPerStepCurrent = slowestSlewPeriod();
   if (invalidStoredRate) nv().kv().put(nvKey, settings);
 
   axis1.setFrequencyMax(((1000000.0F/usPerStepBase)/axis1.getStepsPerMeasure())*2.0F);
@@ -179,6 +179,13 @@ CommandError Goto::request(Coordinate coords, PierSideSelect pierSideSelect, boo
     e = startAutoSlew();
     if (e != CE_NONE) {
       VF("MSG: Mount, goto failed with error "); VL(e);
+      // undo the goto: stop an axis that did start and remove the monitor, so no goto is left running
+      axis1.autoSlewAbort();
+      axis2.autoSlewAbort();
+      tasks.remove(taskHandle);
+      taskHandle = 0;
+      stage = GG_NONE;
+      state = GS_NONE;
       return e;
     }
 
@@ -187,7 +194,12 @@ CommandError Goto::request(Coordinate coords, PierSideSelect pierSideSelect, boo
 
     mountStatus.soundAlert();
 
-  } else { DLF("WRN: Mount, start goto monitor task... FAILED!"); }
+  } else {
+    DLF("WRN: Mount, start goto monitor task... FAILED!");
+    stage = GG_NONE;
+    state = GS_NONE;
+    return CE_SLEW_ERR_UNSPECIFIED;
+  }
 
   return CE_NONE;
 }
@@ -398,9 +410,14 @@ CommandError Goto::validate() {
     DLF("WRN: Goto.validate, axis2 disabled");
     return CE_SLEW_ERR_IN_STANDBY;
   }
-  if (park.state == PS_PARKED) {
-    DLF("WRN: Goto.validate, mount parked");
+  // Parking and homing each start their own goto before state becomes active.
+  if (park.state == PS_PARKED || (park.state == PS_PARKING && state != GS_NONE)) {
+    DLF("WRN: Goto.validate, mount parked or parking");
     return CE_SLEW_ERR_IN_PARK;
+  }
+  if (home.state == HS_HOMING && state != GS_NONE) {
+    DLF("WRN: Goto.validate, mount homing");
+    return CE_SLEW_IN_MOTION;
   }
   if (state != GS_NONE) {
     DF("WRN: Goto.validate, goto busy state="); D(state); DF(" stage="); DL(stage);
@@ -694,6 +711,18 @@ void Goto::poll() {
   }
 }
 
+int8_t Goto::targetSlewDecayMode() const {
+  #if GOTO_QUIET_HALF_SPEED == ON
+    if (park.state != PS_PARKING && home.state != HS_HOMING) {
+      // LX200 reports the base period to three decimals before INDI doubles it for 50%.
+      const float halfSpeedPeriod = usPerStepBase * 2.0F;
+      const float indiHalfSpeedPeriod = round((double)usPerStepBase * 1000.0) * 0.002;
+      return settings.usPerStepCurrent >= fminf(halfSpeedPeriod, indiHalfSpeedPeriod) ? STEALTHCHOP : SPREADCYCLE;
+    }
+  #endif
+  return OFF;
+}
+
 // start slews with approach correction and parking/homing support
 CommandError Goto::startAutoSlew() {
   CommandError e;
@@ -722,8 +751,9 @@ CommandError Goto::startAutoSlew() {
 
   mountStatus.wake();
 
-  e = axis1.autoGoto(radsPerSecondCurrent);
-  if (e == CE_NONE) e = axis2.autoGoto(radsPerSecondCurrent*((float)(AXIS2_SLEW_RATE_PERCENT)/100.0F));
+  const int8_t decayMode = targetSlewDecayMode();
+  e = axis1.autoGoto(radsPerSecondCurrent, decayMode);
+  if (e == CE_NONE) e = axis2.autoGoto(radsPerSecondCurrent*((float)(AXIS2_SLEW_RATE_PERCENT)/100.0F), decayMode);
 
   nearTargetTimeout = millis();
 

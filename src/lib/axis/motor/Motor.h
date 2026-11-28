@@ -131,6 +131,9 @@ class Motor {
     // set slewing state (hint that we are about to slew or are done slewing)
     virtual void setSlewing(bool state) { UNUSED(state); }
 
+    // Start a target slew with an optional stepper decay mode for this move.
+    virtual void startGoto(int8_t decayMode) { UNUSED(decayMode); setSlewing(true); }
+
     // signal that the motor load has exceeded its threshold
     virtual bool isStalled(double axisPosition = NAN) { UNUSED(axisPosition); return false; }
 

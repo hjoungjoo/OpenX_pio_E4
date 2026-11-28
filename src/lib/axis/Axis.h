@@ -343,7 +343,7 @@ public:
 
   // auto goto to destination target coordinate
   // \param frequency: optional frequency of slew in "measures" (radians, microns, etc.) per second
-  CommandError autoGoto(float frequency = NAN);
+  CommandError autoGoto(float frequency = NAN, int8_t decayMode = OFF);
 
   // auto slew
   // \param direction: direction of motion, DIR_FORWARD or DIR_REVERSE

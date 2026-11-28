@@ -95,6 +95,7 @@ class StepDirMotor : public Motor {
 
     // set slewing state (hint that we are about to slew or are done slewing)
     void setSlewing(bool state);
+    void startGoto(int8_t decayMode) override { if (ready) driver->modeDecayGoto(decayMode); }
 
     // signal that the motor load has exceeded its threshold
     bool isStalled(double axisPosition = NAN);

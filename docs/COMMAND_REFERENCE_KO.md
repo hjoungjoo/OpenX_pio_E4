@@ -61,7 +61,7 @@ English version: `COMMAND_REFERENCE.md`
 | 15 | `CE_SLEW_ERR_BELOW_HORIZON` | 대상이 수평선 제한 아래 |
 | 16 | `CE_SLEW_ERR_ABOVE_OVERHEAD` | 대상이 overhead 제한 위 |
 | 17 | `CE_SLEW_ERR_IN_STANDBY` | 컨트롤러가 standby 상태 |
-| 18 | `CE_SLEW_ERR_IN_PARK` | 마운트가 Park 상태 |
+| 18 | `CE_SLEW_ERR_IN_PARK` | 마운트가 주차 중이거나 주차된 상태 |
 | 19 | `CE_SLEW_IN_SLEW` | Goto가 이미 동작 중 |
 | 20 | `CE_SLEW_ERR_OUTSIDE_LIMITS` | 설정 제한 밖 |
 | 21 | `CE_SLEW_ERR_HARDWARE_FAULT` | 하드웨어 fault |
@@ -311,12 +311,14 @@ English version: `COMMAND_REFERENCE.md`
 | `1` | 수평선 제한 아래 |
 | `2` | overhead 제한 위 |
 | `3` | 컨트롤러가 standby 상태 |
-| `4` | 마운트가 Park 상태 |
+| `4` | 마운트가 주차 중이거나 주차된 상태 |
 | `5` | Goto가 이미 진행 중 |
 | `6` | 제한 밖 |
 | `7` | 하드웨어 fault |
 | `8` | 이미 움직이는 중 |
 | `9` | 지정되지 않은 오류 |
+
+주차 중 GoTo를 요청하면 기존 주차 동작을 계속하고 코드 `4`를 반환한다. 홈 이동이나 홈 스위치 탐색 중의 GoTo 요청도 기존 동작을 유지하며 보통 코드 `8`을 반환한다. 좌표 신뢰 상태에 따라 더 일찍 거부될 수 있다. 진행 중인 동작을 중단하려면 `:Q#`를 사용한다.
 
 ### Alignment Model 확장 명령
 
@@ -364,7 +366,7 @@ English version: `COMMAND_REFERENCE.md`
 | `:GX96#` | `E`, `W`, `B`, 또는 `A` | Preferred pier side |
 | `:GX97#` | `n.n#` | 현재 step rate, deg/s |
 | `:GX99#` | `n.nnn#` | 허용되는 가장 빠른 slew period, us/step |
-| `:SX92,n.nnn#` | `0/1` | 현재 slew period 설정, us/step |
+| `:SX92,n.nnn#` | `0/1` | 현재 slew period 설정, us/step. E4의 속도 범위는 기준의 25~200%. 속도 변경 직후 재부팅할 때는 저장을 완료하는 `:ERESET#` 사용 |
 | `:SX93,[1-5]#` | 없음 | Slew preset: `5`=50%, `4`=66.7%, `3`=100%, `2`=150%, `1`=200% |
 | `:SX95,0#` 또는 `:SX95,1#` | `0/1` | Automatic meridian flip 비활성/활성 |
 | `:SX96,E#` | `0/1` | Preferred pier side east |
@@ -420,6 +422,8 @@ English version: `COMMAND_REFERENCE.md`
 | `:hC2,R#` | 없음 | Axis2 home-sense reversal toggle |
 | `:hC2,n#` | 없음 | Axis2 home offset 설정, arcsec |
 | `:hF#` | 없음 | Home/cold-start 위치에서 mount reset |
+
+홈 이동 중에 `:hC#`를 다시 보내거나 주차를 요청하면 기존 동작은 계속되고 마지막 오류는 `CE_SLEW_IN_MOTION`이 된다. 주차 중이거나 주차된 상태에서 홈을 요청하면 `CE_SLEW_ERR_IN_PARK`를 반환한다.
 
 ### Limits
 

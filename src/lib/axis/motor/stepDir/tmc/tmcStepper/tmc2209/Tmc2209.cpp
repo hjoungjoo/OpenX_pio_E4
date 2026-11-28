@@ -124,13 +124,20 @@ int StepDirTmc2209::modeMicrostepSlewing() {
 }
 
 void StepDirTmc2209::modeDecayTracking() {
+  stealthChopSlewing = false;
   setDecayMode(decay.value);
   current(iRun, iHoldRatio);
 }
 
 void StepDirTmc2209::modeDecaySlewing() {
-  setDecayMode(decaySlewing.value);
+  modeDecayGoto(OFF);
+}
+
+void StepDirTmc2209::modeDecayGoto(int8_t decayMode) {
+  if (decayMode == OFF) decayMode = normalizedDecaySlewing;
+  setDecayMode(decayMode);
   current(iGoto, 1.0F);
+  stealthChopSlewing = decayMode == STEALTHCHOP;
 }
 
 // set the decay mode STEALTHCHOP or SPREADCYCLE
@@ -157,6 +164,7 @@ bool StepDirTmc2209::enable(bool state) {
   if (state) {
     modeDecayTracking();
   } else {
+    stealthChopSlewing = false;
     setDecayMode(STEALTHCHOP);
     driver->ihold(0);
   }
@@ -165,10 +173,11 @@ bool StepDirTmc2209::enable(bool state) {
 
 // calibrate the motor driver if required
 void StepDirTmc2209::calibrateDriver() {
-  if (decay.value == STEALTHCHOP || decaySlewing.value == STEALTHCHOP) {
+  const bool quietGoto = GOTO_FEATURE == ON && GOTO_QUIET_HALF_SPEED == ON && axisNumber <= 2;
+  if (quietGoto || decay.value == STEALTHCHOP || decaySlewing.value == STEALTHCHOP) {
     VF("MSG:"); V(axisPrefix); VL("standstill automatic current calibration");
 
-    current(iRun, 1.0F);
+    current(quietGoto ? iGoto : iRun, 1.0F);
     driver->pwm_autograd(DRIVER_TMC_STEPPER_AUTOGRAD);
     driver->pwm_autoscale(true);
     driver->en_spreadCycle(false);

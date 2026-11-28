@@ -362,7 +362,7 @@ void Axis::setSlewAccelerationTimeAbort(float seconds) {
   if (autoRate == AR_NONE) abortAccelTime = seconds;
 }
 
-CommandError Axis::autoGoto(float frequency) {
+CommandError Axis::autoGoto(float frequency, int8_t decayMode) {
   if (!enabled) return CE_SLEW_ERR_IN_STANDBY;
   if (autoRate != AR_NONE) return CE_SLEW_IN_SLEW;
   if (motionError(DIR_BOTH)) return CE_SLEW_ERR_OUTSIDE_LIMITS;
@@ -375,7 +375,7 @@ CommandError Axis::autoGoto(float frequency) {
 
   motor->markOriginCoordinateSteps();
   motor->setSynchronized(false);
-  motor->setSlewing(true);
+  motor->startGoto(decayMode);
   autoRate = AR_RATE_BY_DISTANCE;
 
   #if DEBUG == VERBOSE

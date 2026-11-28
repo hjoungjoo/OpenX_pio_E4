@@ -864,6 +864,9 @@
 #ifndef SLEW_RATE_BASE_DESIRED
 #define SLEW_RATE_BASE_DESIRED        1.0                         // *desired* maximum slew rate, actual slew rate depends on many factors
 #endif
+#ifndef GOTO_QUIET_HALF_SPEED
+#define GOTO_QUIET_HALF_SPEED         OFF
+#endif
 #ifndef SLEW_RATE_MEMORY
 #define SLEW_RATE_MEMORY              OFF                         // ON to retain runtime slew rate settings across power cycles
 #endif

@@ -58,6 +58,7 @@ class StepDirDriver {
 
     // set decay mode for slewing
     virtual void modeDecaySlewing() {}
+    virtual void modeDecayGoto(int8_t decayMode) { UNUSED(decayMode); modeDecaySlewing(); }
 
     // get microstep ratio for slewing
     inline int getMicrostepRatio() { return microstepRatio; }
