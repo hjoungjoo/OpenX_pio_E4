@@ -234,7 +234,7 @@ bool Goto::command(char *reply, char *command, char *parameter, bool *suppressFr
           // preferred pier side
           case '6': reply[0] = transform.meridianFlips ? "EWBA"[settings.preferredPierSide - 1] : 'E'; reply[1] = 0; break;
           // current step rate in deg/s
-          case '7': sprintF(reply, "%0.1f", (1000000.0F/settings.usPerStepCurrent)/degToRadF(axis1.getStepsPerMeasure())); break;
+          case '7': sprintF(reply, "%0.3f", (1000000.0F/settings.usPerStepCurrent)/degToRadF(axis1.getStepsPerMeasure())); break;
           // fastest step rate in us/step
           case '9': sprintF(reply, "%0.3f",usPerStepLowerLimit()); break;
           default: return false;

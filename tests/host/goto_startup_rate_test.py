@@ -16,7 +16,7 @@ def value(name):
 
 assert value("SLEW_RATE_DEFAULT_PERCENT") == "200"
 assert value("SLEW_RATE_MEMORY") == "ON"
-assert value("SLEW_RATE_BASE_DESIRED") == "1.5"
+assert value("SLEW_RATE_BASE_DESIRED") == "1.125"
 start = source.index("void Goto::initSlewRate()")
 end = source.index("\n}", start) + 2
 slowest = re.search(r"float slowestSlewPeriod\(\) const .*", header)[0]
@@ -52,7 +52,7 @@ struct Goto {{
 fixture += """
 int main() {
   Goto go;
-  [[maybe_unused]] const float base = 1000000.0F / (38400 * 1.5F);
+  [[maybe_unused]] const float base = 1000000.0F / (38400 * 1.125F);
   auto check = [&](float stored, float expected, int writes) {
     store.writes = 0;
     go.settings.usPerStepCurrent = stored;
@@ -67,6 +67,12 @@ int main() {
 #else
   check(1000001, base/2, 1);
   check(go.settings.usPerStepCurrent, base/2, 0);
+  // 10.29g stored periods, in microseconds. Both must boot at the same
+  // speed as the original 150% setting, including the faster old 200%.
+  check(1000000.0F / (38400 * 2.25F), base/2, 0);
+  check(1000000.0F / (38400 * 3.0F), base/2, 0);
+  assert(fabs(1000000.0F / (38400 * go.settings.usPerStepCurrent) - 2.25F) < 1e-5F);
+  assert(fabs(go.usPerStepBase / go.settings.usPerStepCurrent - 2.0F) < 1e-5F);
   for (float percent : {25, 50, 100, 150, 200}) {
     const float period = base*100/percent;
     check(period, period, 0);

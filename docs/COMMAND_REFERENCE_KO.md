@@ -364,7 +364,7 @@ English version: `COMMAND_REFERENCE.md`
 | `:GX94#` | `n` plus optional ` N` | 현재 pier side: `0` none, `1` east, `2` west |
 | `:GX95#` | `0` 또는 `1` | Auto meridian flip 활성 여부 |
 | `:GX96#` | `E`, `W`, `B`, 또는 `A` | Preferred pier side |
-| `:GX97#` | `n.n#` | 현재 step rate, deg/s |
+| `:GX97#` | `n.nnn#` | 현재 step rate, deg/s |
 | `:GX99#` | `n.nnn#` | 허용되는 가장 빠른 slew period, us/step |
 | `:SX92,n.nnn#` | `0/1` | 현재 slew period 설정, us/step. E4의 속도 범위는 기준의 25~200%. 속도 변경 직후 재부팅할 때는 저장을 완료하는 `:ERESET#` 사용 |
 | `:SX93,[1-5]#` | 없음 | Slew preset: `5`=50%, `4`=66.7%, `3`=100%, `2`=150%, `1`=200% |

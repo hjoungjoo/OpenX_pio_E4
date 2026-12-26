@@ -50,7 +50,7 @@ for name in ("modeDecayTracking", "modeDecaySlewing", "modeDecayGoto"):
 
 fixture += """
 int main() {
-  Goto go{1000000.0F / (38400.0F * 1.5F), {}};
+  Goto go{1000000.0F / (38400.0F * 1.125F), {}};
   StepDirTmc2209 driver;
   char base[32], period[32];
   snprintf(base, sizeof(base), "%.3f", go.usPerStepBase);

@@ -60,12 +60,24 @@ JTAG debugger such as ESP-Prog. After wiring the debugger, uncomment the
 
 ## E4 GoTo speed
 
-With 10.29g, a new E4 starts at 200% of 1.5°/s (3°/s). The base rate
-and the 25–200% selector stay unchanged. The hardware limit still applies.
-A saved rate takes precedence on upgrade. To update an existing controller,
-select 200% in INDI while idle or send `:SX93,1#` over an exclusive serial
-connection. Check `:GX97#` for 3.0 and `:GX92#` for half the base period
-reported by `:GX93#`. Use `:ERESET#` for a controlled reboot if needed.
+In 10.29h the E4 base speed is 1.125°/s. The default 200% gives 2.25°/s,
+the same speed as 150% on 10.29f and 10.29g. The controller stores the
+step period, so a saved speed within the new range keeps its physical
+value. Faster settings are capped at 2.25°/s. Hardware limits still apply.
+
+| GoTo setting | Speed (°/s) |
+| --- | ---: |
+| 25% | 0.28125 |
+| 50% | 0.5625 |
+| 100% | 1.125 |
+| 150% | 1.6875 |
+| 200% | 2.25 |
+
+To save 200%, select it in INDI while idle or send `:SX93,1#` over an
+exclusive serial connection. Check `:GX97#` for 2.250 and `:GX92#` for
+half the base period reported by `:GX93#`. At 38,400 steps/degree these
+periods are 11.574 and 23.148 µs. Use `:ERESET#` for a controlled reboot.
+
 The startup rate test covers first use, saved selections, invalid data,
 controller limits, and builds with rate memory or GoTo disabled.
 

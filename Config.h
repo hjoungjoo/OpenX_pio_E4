@@ -262,9 +262,9 @@
 #define TRACK_COMPENSATION_MEMORY     OFF //    OFF, ON Remembers refraction/pointing model compensated tracking settings.    Option
 
 // SLEWING BEHAVIOUR ------------------------------------------ see https://onstep.groups.io/g/main/wiki/Configuration_Mount#SLEWING
-#define SLEW_RATE_BASE_DESIRED        1.5 //    1.0, n. Desired slew rate in deg/sec. Adjustable at run-time from            <-Req'd
+#define SLEW_RATE_BASE_DESIRED      1.125 //    1.0, n. Desired slew rate in deg/sec. Adjustable at run-time from            <-Req'd
                                           //         1/4 to 2x this rate, subject to controller limits.
-#define SLEW_RATE_DEFAULT_PERCENT     200 // E4 initial GoTo speed (3 deg/s). A saved runtime selection takes precedence.
+#define SLEW_RATE_DEFAULT_PERCENT     200 // E4 initial GoTo speed (2.25 deg/s). A saved runtime selection takes precedence.
 #define SLEW_RATE_MEMORY               ON //    OFF, ON Remembers rates set across power cycles.                              Option
 #define GOTO_QUIET_HALF_SPEED          ON // TMC2209: use StealthChop for target GoTos at or below 50% of the base speed.
 #define SLEW_ACCELERATION_DIST        1.0 //    5.0, n, (degrees.) Approx. distance for acceleration (and deceleration.)      Adjust

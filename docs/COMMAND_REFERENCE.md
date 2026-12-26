@@ -369,7 +369,7 @@ checks can reject them earlier). Use `:Q#` to explicitly abort homing.
 | `:GX94#` | `n` plus optional ` N` | Current pier side: `0` none, `1` east, `2` west |
 | `:GX95#` | `0` or `1` | Auto meridian flip enabled |
 | `:GX96#` | `E`, `W`, `B`, or `A` | Preferred pier side |
-| `:GX97#` | `n.n#` | Current step rate in deg/s |
+| `:GX97#` | `n.nnn#` | Current step rate in deg/s |
 | `:GX99#` | `n.nnn#` | Fastest allowed slew period in us/step |
 | `:SX92,n.nnn#` | `0/1` | Set current slew period in us/step. The E4 accepts 25% to 200% of the base speed. Use `:ERESET#` to flush pending writes when rebooting immediately after a change |
 | `:SX93,[1-5]#` | none | Slew preset: `5`=50%, `4`=66.7%, `3`=100%, `2`=150%, `1`=200% |
