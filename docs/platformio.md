@@ -58,6 +58,17 @@ Software serial monitoring works over USB. True breakpoints require an ESP32
 JTAG debugger such as ESP-Prog. After wiring the debugger, uncomment the
 `debug_tool` lines in `platformio.ini`.
 
+## E4 GoTo speed
+
+With 10.29g, a new E4 starts at 200% of 1.5°/s (3°/s). The base rate
+and the 25–200% selector stay unchanged. The hardware limit still applies.
+A saved rate takes precedence on upgrade. To update an existing controller,
+select 200% in INDI while idle or send `:SX93,1#` over an exclusive serial
+connection. Check `:GX97#` for 3.0 and `:GX92#` for half the base period
+reported by `:GX93#`. Use `:ERESET#` for a controlled reboot if needed.
+The startup rate test covers first use, saved selections, invalid data,
+controller limits, and builds with rate memory or GoTo disabled.
+
 ## Host regression checks
 
 With Python 3 and a host C++17 compiler installed:
@@ -68,6 +79,7 @@ python3 tests/host/tracking_pulse_test.py
 python3 tests/host/stepdir_transition_test.py
 python3 tests/host/upstream_safety_test.py
 python3 tests/host/home_reset_test.py
+python3 tests/host/goto_startup_rate_test.py
 python3 tests/host/upstream_202611_test.py
 ```
 

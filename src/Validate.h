@@ -506,6 +506,10 @@
   #error "Configuration (Config.h): Setting GOTO_FEATURE unknown, use OFF or ON."
 #endif
 
+#if SLEW_RATE_DEFAULT_PERCENT < 25 || SLEW_RATE_DEFAULT_PERCENT > 200
+  #error "Configuration (Config.h): SLEW_RATE_DEFAULT_PERCENT must be 25 to 200."
+#endif
+
 #if SLEW_RATE_MEMORY != ON && SLEW_RATE_MEMORY != OFF
   #error "Configuration (Config.h): Setting SLEW_RATE_MEMORY unknown, use OFF or ON."
 #endif

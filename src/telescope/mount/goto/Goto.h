@@ -132,6 +132,7 @@ class Goto {
     void updateAccelerationRates();
 
     // estimate average microseconds per step lower limit
+    void initSlewRate();
     float usPerStepLowerLimit();
 
     // A quarter of the base speed takes four base step periods.

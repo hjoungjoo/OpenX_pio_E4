@@ -867,6 +867,9 @@
 #ifndef GOTO_QUIET_HALF_SPEED
 #define GOTO_QUIET_HALF_SPEED         OFF
 #endif
+#ifndef SLEW_RATE_DEFAULT_PERCENT
+#define SLEW_RATE_DEFAULT_PERCENT     100
+#endif
 #ifndef SLEW_RATE_MEMORY
 #define SLEW_RATE_MEMORY              OFF                         // ON to retain runtime slew rate settings across power cycles
 #endif

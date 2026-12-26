@@ -42,26 +42,7 @@ void Goto::init() {
     settings.preferredPierSide = (PierSideSelect)PIER_SIDE_PREFERRED_DEFAULT;
   #endif
 
-  // calculate base and current maximum step rates
-  #if GOTO_FEATURE == ON
-    usPerStepBase = 1000000.0F/((axis1.getStepsPerMeasure()/RAD_DEG_RATIO)*SLEW_RATE_BASE_DESIRED);
-    #if SLEW_RATE_MEMORY != ON
-      settings.usPerStepCurrent = usPerStepBase;
-    #endif
-  #else
-    usPerStepBase = 1000000.0F/((axis1.getStepsPerMeasure()/RAD_DEG_RATIO)*1.0F);
-    settings.usPerStepCurrent = usPerStepBase;
-  #endif
-
-  // Recognize the unset period before the clamp turns it into the slowest preset.
-  const bool invalidStoredRate = !isfinite(settings.usPerStepCurrent) || settings.usPerStepCurrent <= 0.0F ||
-                                 settings.usPerStepCurrent > 1000000.0F;
-  settings.usPerStepCurrent = constrain(settings.usPerStepCurrent, usPerStepBase/2.0F, slowestSlewPeriod());
-  if (usPerStepBase < usPerStepLowerLimit()) usPerStepBase = usPerStepLowerLimit()*2.0F;
-  if (invalidStoredRate) settings.usPerStepCurrent = usPerStepBase;
-  if (settings.usPerStepCurrent < usPerStepBase/2.0F) settings.usPerStepCurrent = usPerStepBase/2.0F;
-  if (settings.usPerStepCurrent > slowestSlewPeriod()) settings.usPerStepCurrent = slowestSlewPeriod();
-  if (invalidStoredRate) nv().kv().put(nvKey, settings);
+  initSlewRate();
 
   axis1.setFrequencyMax(((1000000.0F/usPerStepBase)/axis1.getStepsPerMeasure())*2.0F);
   axis2.setFrequencyMax(((1000000.0F/usPerStepBase)/axis2.getStepsPerMeasure())*2.0F);
@@ -70,6 +51,29 @@ void Goto::init() {
       AXIS1_TARGET_TOLERANCE != 0.0F || AXIS2_TARGET_TOLERANCE != 0.0F || mount.hasAbsoluteEncoders()) encodersPresent = true;
 
   updateAccelerationRates();
+}
+
+// The controller stores a period, so doubling the speed halves the period.
+// Keep existing choices, including a deliberate return to 150% after an update.
+void Goto::initSlewRate() {
+  #if GOTO_FEATURE == ON
+    usPerStepBase = 1000000.0F/((axis1.getStepsPerMeasure()/RAD_DEG_RATIO)*SLEW_RATE_BASE_DESIRED);
+    const float minimum = usPerStepLowerLimit();
+    if (usPerStepBase < minimum) usPerStepBase = minimum*2.0F;
+    const float defaultPeriod = usPerStepBase*(100.0F/SLEW_RATE_DEFAULT_PERCENT);
+    const float stored = settings.usPerStepCurrent;
+    const bool unset = stored == 1000001.0F; // GotoSettings factory sentinel
+    const bool corrupt = !isfinite(stored) || stored <= 0.0F || stored > 1000000.0F;
+    float period = stored;
+    if (SLEW_RATE_MEMORY != ON || unset) period = defaultPeriod;
+    else if (corrupt) period = usPerStepBase;
+    const float fastest = fmaxf(minimum, usPerStepBase/2.0F);
+    settings.usPerStepCurrent = constrain(period, fastest, slowestSlewPeriod());
+    if (SLEW_RATE_MEMORY == ON && corrupt) nv().kv().put(nvKey, settings);
+  #else
+    usPerStepBase = 1000000.0F/(axis1.getStepsPerMeasure()/RAD_DEG_RATIO);
+    settings.usPerStepCurrent = usPerStepBase;
+  #endif
 }
 
 // goto to equatorial target position (Native coordinate system) using the defaut preferredPierSide
